@@ -1,0 +1,38 @@
+{
+  "name": "Relatório de Serviço",
+  "short_name": "Relatório",
+  "description": "App offline para registrar relatórios de serviço e revisitas.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0ea5e9",
+  "theme_color": "#0284c7",
+  "prefer_related_applications": false,
+  "categories": ["utilities", "productivity"],
+  "shortcuts": [
+    {
+      "name": "Novo Relatório",
+      "url": "./index.html",
+      "description": "Registrar novo relatório de serviço"
+    }
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

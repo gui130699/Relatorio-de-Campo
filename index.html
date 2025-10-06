@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+<title>Relatório de Serviço</title>
+<style>
+  :root{ --pri:#0ea5e9; --pri-2:#0284c7; --bg:#f6f7fb; --card:#fff; --text:#1f2937; --muted:#6b7280; --border:#e5e7eb; --ok:#16a34a; --warn:#f59e0b; --danger:#dc2626; }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0;padding:8px;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",Arial}
+  h1{margin:6px 0 12px;text-align:center;color:var(--pri);font-size:clamp(18px,4.8vw,28px)}
+  .wrap{max-width:980px;margin:0 auto}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;margin:0 0 10px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+  .row{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+  @media(max-width:760px){.row{grid-template-columns:1fr}}
+  label{font-weight:600;margin-top:6px;display:block;font-size:14px}
+  input,select{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:10px;margin-top:6px;background:#fff;font-size:14px}
+  button{width:100%;padding:10px;border:0;border-radius:10px;background:var(--pri);color:#fff;font-weight:700;cursor:pointer;font-size:14px}
+  button:hover{background:var(--pri-2)}
+  .btn-outline{background:#fff;color:var(--pri);border:1px solid var(--pri)}
+  .btn-danger{background:var(--danger)}
+  .muted{color:var(--muted);font-size:12px}
+  .stack{display:flex;gap:8px;flex-wrap:wrap}
+  .progress{height:10px;background:#eef2f6;border-radius:6px;overflow:hidden;margin-top:6px}
+  .progress>div{height:100%;background:var(--pri);width:0%}
+  .kpis{display:grid;gap:8px;grid-template-columns:1fr 1fr 1fr}
+  .kpi{border:1px solid var(--border);background:#fafbff;border-radius:10px;padding:10px;text-align:center}
+  .kpi .v{font-weight:800;font-size:14px}
+  details{border:1px dashed var(--border);border-radius:12px;padding:8px}
+  summary{cursor:pointer;font-weight:700;color:#0f172a}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--border);font-size:12px}
+  .tag.ok{border-color:var(--ok);color:var(--ok)}
+  .tag.warn{border-color:var(--warn);color:var(--warn)}
+  .tag.neu{color:#64748b}
+  .mods{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .mods label{font-weight:500}
+  .hid{display:none!important}
+  .drawer{border:1px dashed var(--border);border-radius:12px;padding:10px;margin-top:8px;background:#fbfdff}
+  .contact{display:flex;align-items:center;justify-content:space-between;border:1px solid var(--border);border-radius:10px;padding:8px;margin-top:6px;background:#fff}
+  .mini{display:flex;gap:6px}
+  .pill{display:inline-block;padding:2px 8px;border:1px solid var(--border);border-radius:999px;margin-right:4px;font-size:12px}
+  /* TABS */
+  .tabs{display:flex;gap:8px;position:sticky;top:0;z-index:2;background:var(--bg);padding:6px 0}
+  .tab{flex:1;border:1px solid var(--border);background:#fff;color:#0f172a;border-radius:10px;padding:8px 10px;text-align:center;font-weight:700}
+  .tab.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+  /* Table mobile-fit */
+  .tableWrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{min-width:720px;width:100%;border-collapse:collapse}
+  th,td{padding:8px;border-bottom:1px solid var(--border);font-size:13px;text-align:left;white-space:nowrap}
+  th:nth-child(2),td:nth-child(2){white-space:normal}
+</style>
+</head>
+<body>
+  <h1>📊 Relatório de Serviço</h1>
+  <div class="wrap">
+
+    <!-- USUÁRIO / PERFIL -->
+    <div class="card" id="userCard">
+      <div class="stack" style="align-items:center;justify-content:space-between">
+        <div id="userInfo" class="muted">Nenhum usuário cadastrado.</div>
+        <div class="mini">
+          <button class="btn-outline" id="btnUser">Cadastrar usuário</button>
+          <button class="btn-outline hid" id="btnEditUser">Editar</button>
+        </div>
+      </div>
+      <div id="drawerUser" class="drawer hid">
+        <div class="row">
+          <div>
+            <label for="uNome">Nome</label>
+            <input id="uNome" placeholder="Seu nome" />
+          </div>
+          <div>
+            <label for="uNasc">Data de nascimento</label>
+            <input id="uNasc" placeholder="dd/mm/aaaa" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="uBat">Data de batismo (opcional)</label>
+            <input id="uBat" placeholder="dd/mm/aaaa" />
+          </div>
+          <div>
+            <label for="uTel">Telefone (opcional)</label>
+            <input id="uTel" placeholder="Ex.: 47991234567" />
+          </div>
+        </div>
+        <div class="stack" style="margin-top:8px">
+          <button id="btnSaveUser">Salvar</button>
+          <button class="btn-outline" id="btnCancelUser">Cancelar</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" id="tabRel">Relatórios</button>
+      <button class="tab" id="tabRev">Revisitas</button>
+    </div>
+
+    <section id="secRel">
+      <!-- META -->
+      <div class="card">
+        <h2>Meta</h2>
+        <div id="metaInactive">
+          <div class="row">
+            <div>
+              <label for="metaPioneer">Você é:</label>
+              <select id="metaPioneer">
+                <option value="">Selecione…</option>
+                <option value="publicador">Publicador</option>
+                <option value="auxiliar">Pioneiro Auxiliar</option>
+                <option value="regular">Pioneiro Regular</option>
+              </select>
+            </div>
+            <div id="pubBox" class="hid">
+              <label class="inline"><input type="checkbox" id="pubHasTarget"> Tenho alvo de horas</label>
+              <div id="pubTargetBox" class="hid">
+                <label for="pubMensalHoras">Horas do mês (alvo)</label>
+                <input id="pubMensalHoras" type="number" min="1" step="0.25" placeholder="Ex.: 10" />
+                <label for="pubInicio" style="margin-top:8px">Data de início</label>
+                <input id="pubInicio" type="date" />
+              </div>
+            </div>
+            <div id="auxBox" class="hid">
+              <label for="auxMensal">Horas do mês (Auxiliar)</label>
+              <input id="auxMensal" type="number" min="1" step="0.25" placeholder="Ex.: 50" />
+              <label for="auxInicio" style="margin-top:8px">Data de início</label>
+              <input id="auxInicio" type="date" />
+            </div>
+          </div>
+          <div id="regBox" class="hid" style="margin-top:8px">
+            <label>Regular: escolha o tipo de meta</label>
+            <div class="stack" style="gap:16px">
+              <label><input type="radio" name="regMode" id="regMensal" checked> Mensal (renova automaticamente)</label>
+              <label><input type="radio" name="regMode" id="regAnual"> Anual (divide por 12)</label>
+            </div>
+            <div id="regMensalBox" class="row" style="margin-top:6px">
+              <div>
+                <label for="regMensalHoras">Horas do mês</label>
+                <input id="regMensalHoras" type="number" min="1" step="0.25" placeholder="Ex.: 50" />
+                <label for="regInicio" style="margin-top:8px">Data de início</label>
+                <input id="regInicio" type="date" />
+              </div>
+            </div>
+            <div id="regAnualBox" class="row hid" style="margin-top:6px">
+              <div>
+                <label for="regAnualHoras">Horas do ano</label>
+                <input id="regAnualHoras" type="number" min="12" step="1" placeholder="Ex.: 600" />
+              </div>
+            </div>
+          </div>
+          <div class="stack" style="margin-top:10px">
+            <button id="btnAtivarMeta">Ativar meta</button>
+          </div>
+          <div class="muted" style="margin-top:6px">Uma única meta pode ficar ativa. Para trocar, exclua a meta atual.</div>
+        </div>
+        <div id="metaActive" class="hid">
+          <div class="row">
+            <div>
+              <div><b>Status:</b> <span id="metaResumo"></span></div>
+              <div class="muted" id="metaPrazo"></div>
+            </div>
+            <div>
+              <div><b>Metas vigentes:</b></div>
+              <div class="muted">Mensal: <span id="metaMensalView">—</span> h</div>
+              <div class="muted">Anual: <span id="metaAnualView">—</span> h</div>
+            </div>
+          </div>
+          <div class="stack" style="margin-top:10px">
+            <button class="btn-danger" id="btnExcluirMeta">Excluir meta</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONTATOS + WhatsApp -->
+      <div class="card">
+        <h2>Contato do Ancião</h2>
+        <div class="stack">
+          <button id="btnToggleContatos" class="btn-outline">Gerenciar contatos</button>
+          <button id="btnWhats">📨 Enviar relatório (WhatsApp)</button>
+        </div>
+        <div id="drawerContatos" class="drawer hid">
+          <div class="row">
+            <div>
+              <label for="cNome">Nome</label>
+              <input id="cNome" placeholder="Ex.: Irmão João" />
+            </div>
+            <div>
+              <label for="cFone">Telefone (com DDD)</label>
+              <input id="cFone" placeholder="Ex.: 47991234567" />
+            </div>
+          </div>
+          <div class="stack" style="margin-top:8px">
+            <button id="btnAddContato">Adicionar contato</button>
+          </div>
+          <div style="margin-top:10px">
+            <b>Contatos salvos</b>
+            <div id="listaContatos"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- REGISTRO (somente manual) -->
+      <div class="card">
+        <h2>Registro de atividade</h2>
+        <label>Modalidades (selecione uma ou mais)</label>
+        <div class="mods">
+          <label><input type="checkbox" id="mCampo" checked> Campo</label>
+          <label><input type="checkbox" id="mCarrinho"> Carrinho</label>
+          <label><input type="checkbox" id="mEstudo"> Estudo</label>
+          <label><input type="checkbox" id="mRevisita"> Revisita</label>
+          <label><input type="checkbox" id="mCartas"> Cartas</label>
+        </div>
+
+        <div class="row" style="margin-top:8px">
+          <div>
+            <label>Data</label>
+            <input type="date" id="regData" />
+          </div>
+          <div>
+            <label>Horas (uma das opções)</label>
+            <div class="row">
+              <div>
+                <small class="muted">Início</small>
+                <input type="time" id="hIni" />
+              </div>
+              <div>
+                <small class="muted">Fim</small>
+                <input type="time" id="hFim" />
+              </div>
+            </div>
+            <small class="muted">ou</small>
+            <input id="hTexto" placeholder="Ex.: 3 | 2,5 | 2:30 | 3 horas" />
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:8px">
+          <div>
+            <label for="revistas">Revistas</label>
+            <input type="number" id="revistas" min="0" step="1" value="0" />
+          </div>
+          <div>
+            <label for="estudos">Estudos</label>
+            <input type="number" id="estudos" min="0" step="1" value="0" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="revisitas">Revisitas</label>
+            <input type="number" id="revisitas" min="0" step="1" value="0" />
+          </div>
+          <div>
+            <label for="cartas">Cartas</label>
+            <input type="number" id="cartas" min="0" step="1" value="0" />
+          </div>
+        </div>
+
+        <div class="stack" style="margin-top:8px">
+          <button id="btnSalvarReg">Salvar atividade</button>
+          <button class="btn-outline" id="btnCancelarEd" style="display:none">Cancelar edição</button>
+          <button class="btn-outline" id="btnLimparReg">Limpar</button>
+        </div>
+        <div class="muted" style="margin-top:6px">Os dados ficam salvos offline (localStorage).</div>
+      </div>
+
+      <!-- RESUMO MENSAL + TABELA DE DIAS -->
+      <div class="card">
+        <details open>
+          <summary>Resumo Mensal</summary>
+          <div class="row" style="margin:8px 0">
+            <div>
+              <label>Mês</label>
+              <input type="month" id="selMes" />
+            </div>
+          </div>
+          <div class="kpis" style="margin-top:6px">
+            <div class="kpi">
+              <div class="v"><span id="horasMes">0</span> / <span id="metaMesKpi">—</span></div>
+              <div class="progress" style="margin-top:6px"><div id="barraMes"></div></div>
+              <div style="margin-top:6px"><span id="statusMes" class="tag neu">Sem meta</span></div>
+              <div class="muted" style="margin-top:6px">🎯 Objetivo diário: <b><span id="diaMes">—</span></b></div>
+            </div>
+            <div class="kpi"><div class="v"><span id="revMes">0</span></div><div class="muted">Revistas</div></div>
+            <div class="kpi"><div class="v"><span id="estMes">0</span></div><div class="muted">Estudos</div></div>
+          </div>
+        </details>
+      </div>
+
+      <div class="card">
+        <details open>
+          <summary>Relatório do mês selecionado (por dia)</summary>
+          <div class="tableWrap"><div id="relatorio" style="margin-top:8px"></div></div>
+        </details>
+      </div>
+
+      <div class="card">
+        <details>
+          <summary>Resumo Anual (ano de serviço set→ago)</summary>
+          <div class="kpis" style="margin-top:6px">
+            <div class="kpi">
+              <div class="v"><span id="horasAno">0</span> / <span id="metaAnoKpi">—</span></div>
+              <div class="progress" style="margin-top:6px"><div id="barraAno"></div></div>
+              <div style="margin-top:6px"><span id="statusAno" class="tag neu">Sem meta anual</span></div>
+              <div class="muted" style="margin-top:6px">🎯 Objetivo diário: <b><span id="diaAno">—</span></b></div>
+            </div>
+            <div class="kpi"><div class="v"><span id="periodoAS">—</span></div><div class="muted">Período</div></div>
+            <div class="kpi"><div class="v"><span id="lanAno">0</span></div><div class="muted">Lançamentos</div></div>
+          </div>
+          <div style="margin-top:10px">
+            <b>Meses do ano de serviço</b>
+            <div class="tableWrap"><div id="listaMesesAno" style="margin-top:6px"></div></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- REVISITAS -->
+    <section id="secRev" class="hid">
+      <div class="card">
+        <h2>Cadastro de Revisitas</h2>
+        <div class="row">
+          <div>
+            <label for="rNome">Nome</label>
+            <input id="rNome" placeholder="Nome do interessado" />
+          </div>
+          <div>
+            <label for="rCel">Telefone (com DDD)</label>
+            <input id="rCel" placeholder="Ex.: 47991234567" />
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label for="rEnd">Endereço</label>
+            <input id="rEnd" placeholder="Rua, nº, bairro" />
+          </div>
+          <div>
+            <label for="rPub">Publicação deixada</label>
+            <input id="rPub" placeholder="Ex.: Revista, Folheto…" />
+          </div>
+        </div>
+        <div>
+          <label for="rObs">Assunto/Observações</label>
+          <input id="rObs" placeholder="Resumo do que foi conversado" />
+        </div>
+        <div class="stack" style="margin-top:8px">
+          <button id="btnSalvarRev">Salvar revisita</button>
+          <button class="btn-outline" id="btnLimparRev">Limpar</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="align-items:end">
+          <div>
+            <h2 style="margin:0">Minhas Revisitas</h2>
+          </div>
+          <div>
+            <label for="rBusca">Busca</label>
+            <input id="rBusca" placeholder="Filtrar por nome…" />
+          </div>
+        </div>
+        <div id="listaRevisitas" style="margin-top:8px"></div>
+      </div>
+    </section>
+
+  </div>
+
+<script>
+// ===== Storage =====
+const KEY_CFG = "rel_cfg_v3";
+const KEY_ACT = "rel_ativ_v3";
+const KEY_RVT = "rel_revisitas_v1";
+const KEY_USER = "rel_user_v1";
+function loadCfg(){
+  return JSON.parse(localStorage.getItem(KEY_CFG)||"null") || {
+    meta:{active:false,role:null,scope:null,monthly:0,annual:0,startDate:null,locked:false,closedAt:null,pubHasTarget:false},
+    contacts:[], defaultContactId:null
+  };
+}
+function saveCfg(x){ localStorage.setItem(KEY_CFG, JSON.stringify(x)); }
+function loadActs(){ return JSON.parse(localStorage.getItem(KEY_ACT)||"[]"); }
+function saveActs(x){ localStorage.setItem(KEY_ACT, JSON.stringify(x)); }
+function loadRevs(){ return JSON.parse(localStorage.getItem(KEY_RVT)||"[]"); }
+function saveRevs(x){ localStorage.setItem(KEY_RVT, JSON.stringify(x)); }
+function loadUser(){ return JSON.parse(localStorage.getItem(KEY_USER)||"null"); }
+function saveUser(u){ localStorage.setItem(KEY_USER, JSON.stringify(u)); }
+
+// ===== Utils =====
+function uid(){ return "c_" + Math.random().toString(36).slice(2,9) + Date.now().toString(36); }
+function todayISO(){ const d=new Date(); return d.toISOString().slice(0,10); }
+function fmtDateBR(d){ return new Date(d).toLocaleDateString('pt-BR'); }
+function monthYearLabel(d){ return new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric'}).format(d); }
+function sanitizePhone(p){ const onlyDigits=(p||'').split('').filter(ch=> ch>='0' && ch<='9').join(''); if(onlyDigits.length===11) return '55'+onlyDigits; if(onlyDigits.length>=12) return onlyDigits; return onlyDigits; }
+function parseHoursText(txt){ if(!txt) return 0; txt=txt.trim().toLowerCase().replace('horas','h').replace('hora','h'); if(txt.includes(':')){ const parts=txt.split(':'); if(parts.length===2){ const h=Number(parts[0]); const m=Number(parts[1]); if(!Number.isNaN(h) && !Number.isNaN(m)) return (h||0)+(m||0)/60; } } txt=txt.replace(',', '.'); if(txt.endsWith('h')) txt=txt.slice(0,-1); const n=parseFloat(txt); return Number.isNaN(n)?0:n; }
+function toHHMM(h){ const total=Math.round(h*60); const hh=String(Math.floor(total/60)).padStart(2,'0'); const mm=String(total%60).padStart(2,'0'); return `${hh}:${mm}`; }
+function serviceBounds(now=new Date()){
+  const m=now.getMonth(), y=now.getFullYear();
+  const startY = (m>=8)? y : y-1; // setembro = 8
+  const start=new Date(startY,8,1,0,0,0,0), end=new Date(startY+1,8,1,0,0,0,0);
+  return {start,end};
+}
+function yearsSince(dateStr){ if(!dateStr) return null; const d=new Date(dateStr+"T00:00:00"); if(!d||isNaN(d)) return null; const now=new Date(); let y=now.getFullYear()-d.getFullYear(); const m=now.getMonth()-d.getMonth(); const da=now.getDate()-d.getDate(); if(m<0 || (m===0 && da<0)) y--; return Math.max(0,y); }
+// Datas manuais -> ISO (YYYY-MM-DD)
+function normDateInput(str){ if(!str) return null; let s=str.trim(); if(!s) return null; s=s.replace(/[.\-]/g,'/').replace(/\s+/g,'/'); const parts=s.split('/'); let d,m,y; if(parts.length===3){ if(parts[0].length===4){ y=+parts[0]; m=+parts[1]; d=+parts[2]; } else { d=+parts[0]; m=+parts[1]; y=+parts[2]; } } else { return null; } if(!(y>=1900 && y<=3000 && m>=1 && m<=12 && d>=1 && d<=31)) return null; const dt=new Date(y, m-1, d); if(dt.getFullYear()!==y || dt.getMonth()!==m-1 || dt.getDate()!==d) return null; return `${y.toString().padStart(4,'0')}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+function isoToBR(iso){ if(!iso) return ''; const [y,m,d]=iso.split('-'); if(!y||!m||!d) return iso; return `${d}/${m}/${y}`; }
+
+// ===== Tabs =====
+const tabRel=document.getElementById('tabRel');
+const tabRev=document.getElementById('tabRev');
+const secRel=document.getElementById('secRel');
+const secRev=document.getElementById('secRev');
+function switchTab(which){ if(which==='rel'){ tabRel.classList.add('active'); tabRev.classList.remove('active'); secRel.classList.remove('hid'); secRev.classList.add('hid'); } else { tabRev.classList.add('active'); tabRel.classList.remove('active'); secRev.classList.remove('hid'); secRel.classList.add('hid'); } }
+
+tabRel.addEventListener('click', ()=> switchTab('rel'));
+tabRev.addEventListener('click', ()=> switchTab('rev'));
+
+// ===== User elements & logic =====
+const userInfo=document.getElementById('userInfo');
+const btnUser=document.getElementById('btnUser');
+const btnEditUser=document.getElementById('btnEditUser');
+const drawerUser=document.getElementById('drawerUser');
+const uNome=document.getElementById('uNome');
+const uNasc=document.getElementById('uNasc');
+const uBat=document.getElementById('uBat');
+const uTel=document.getElementById('uTel');
+const btnSaveUser=document.getElementById('btnSaveUser');
+const btnCancelUser=document.getElementById('btnCancelUser');
+
+function renderUser(){
+  const u=loadUser();
+  if(u){
+    const age=yearsSince(u.birthDate); const bapt=yearsSince(u.baptismDate);
+    const ageTxt = (age!==null? `${age} anos` : 'idade não informada');
+    const batTxt = (bapt!==null? `Batizado há ${bapt} anos` : 'batismo não informado');
+    userInfo.textContent = `👤 ${u.name} • ${ageTxt} • ${batTxt}`;
+    btnUser.classList.add('hid');
+    btnEditUser.classList.remove('hid');
+  } else {
+    userInfo.textContent='Nenhum usuário cadastrado.';
+    btnUser.classList.remove('hid');
+    btnEditUser.classList.add('hid');
+  }
+}
+function openUserDrawer(prefill=false){
+  const u=loadUser();
+  if(prefill && u){ uNome.value=u.name||''; uNasc.value=isoToBR(u.birthDate)||''; uBat.value=isoToBR(u.baptismDate)||''; uTel.value=u.phone||''; }
+  drawerUser.classList.remove('hid');
+}
+function closeUserDrawer(){ drawerUser.classList.add('hid'); }
+
+btnUser.addEventListener('click', ()=> openUserDrawer(false));
+btnEditUser.addEventListener('click', ()=> openUserDrawer(true));
+btnCancelUser.addEventListener('click', closeUserDrawer);
+btnSaveUser.addEventListener('click', ()=>{
+  const name=(uNome.value||'').trim(); if(!name){ alert('Informe o nome.'); return; }
+  let birth=null, bapt=null;
+  if((uNasc.value||'').trim()){ birth = normDateInput(uNasc.value); if(!birth){ alert('Data de nascimento inválida. Use dd/mm/aaaa.'); return; } }
+  if((uBat.value||'').trim()){ bapt = normDateInput(uBat.value); if(!bapt){ alert('Data de batismo inválida. Use dd/mm/aaaa.'); return; } }
+  const payload={ name, birthDate: birth, baptismDate: bapt, phone:(uTel.value||'').trim()||null };
+  saveUser(payload); closeUserDrawer(); renderUser();
+});
+
+// ===== Elements (Relatórios) =====
+// Meta
+const metaInactive=document.getElementById('metaInactive');
+const metaActive=document.getElementById('metaActive');
+const metaPioneer=document.getElementById('metaPioneer');
+const pubBox=document.getElementById('pubBox');
+const pubHasTarget=document.getElementById('pubHasTarget');
+const pubTargetBox=document.getElementById('pubTargetBox');
+const pubMensalHoras=document.getElementById('pubMensalHoras');
+const pubInicio=document.getElementById('pubInicio');
+const auxBox=document.getElementById('auxBox');
+const auxMensal=document.getElementById('auxMensal');
+const auxInicio=document.getElementById('auxInicio');
+const regBox=document.getElementById('regBox');
+const regMensal=document.getElementById('regMensal');
+const regAnual=document.getElementById('regAnual');
+const regMensalBox=document.getElementById('regMensalBox');
+const regAnualBox=document.getElementById('regAnualBox');
+const regMensalHoras=document.getElementById('regMensalHoras');
+const regInicio=document.getElementById('regInicio');
+const regAnualHoras=document.getElementById('regAnualHoras');
+const btnAtivarMeta=document.getElementById('btnAtivarMeta');
+const btnExcluirMeta=document.getElementById('btnExcluirMeta');
+const metaResumo=document.getElementById('metaResumo');
+const metaPrazo=document.getElementById('metaPrazo');
+const metaMensalView=document.getElementById('metaMensalView');
+const metaAnualView=document.getElementById('metaAnualView');
+
+// Contatos
+const btnToggleContatos=document.getElementById('btnToggleContatos');
+const drawerContatos=document.getElementById('drawerContatos');
+const cNome=document.getElementById('cNome');
+const cFone=document.getElementById('cFone');
+const btnAddContato=document.getElementById('btnAddContato');
+const listaContatos=document.getElementById('listaContatos');
+const btnWhats=document.getElementById('btnWhats');
+
+// Registro
+const mCampo=document.getElementById('mCampo');
+const mCarrinho=document.getElementById('mCarrinho');
+const mEstudo=document.getElementById('mEstudo');
+const mRevisita=document.getElementById('mRevisita');
+const mCartas=document.getElementById('mCartas');
+const regData=document.getElementById('regData');
+const hIni=document.getElementById('hIni');
+const hFim=document.getElementById('hFim');
+const hTexto=document.getElementById('hTexto');
+const revistas=document.getElementById('revistas');
+const estudos=document.getElementById('estudos');
+const revisitas=document.getElementById('revisitas');
+const cartas=document.getElementById('cartas');
+const btnSalvarReg=document.getElementById('btnSalvarReg');
+const btnLimparReg=document.getElementById('btnLimparReg');
+const btnCancelarEd=document.getElementById('btnCancelarEd');
+
+// Resumos
+const horasMesEl=document.getElementById('horasMes');
+const metaMesKpi=document.getElementById('metaMesKpi');
+const barraMes=document.getElementById('barraMes');
+const statusMes=document.getElementById('statusMes');
+const diaMes=document.getElementById('diaMes');
+const revMes=document.getElementById('revMes');
+const estMes=document.getElementById('estMes');
+const horasAnoEl=document.getElementById('horasAno');
+const metaAnoKpi=document.getElementById('metaAnoKpi');
+const barraAno=document.getElementById('barraAno');
+const statusAno=document.getElementById('statusAno');
+const periodoAS=document.getElementById('periodoAS');
+const lanAno=document.getElementById('lanAno');
+const relatorio=document.getElementById('relatorio');
+const selMes=document.getElementById('selMes');
+const listaMesesAno=document.getElementById('listaMesesAno');
+
+// ===== Elements (Revisitas) =====
+const rNome=document.getElementById('rNome');
+const rEnd=document.getElementById('rEnd');
+const rCel=document.getElementById('rCel');
+const rPub=document.getElementById('rPub');
+const rObs=document.getElementById('rObs');
+const btnSalvarRev=document.getElementById('btnSalvarRev');
+const btnLimparRev=document.getElementById('btnLimparRev');
+const rBusca=document.getElementById('rBusca');
+const listaRevisitas=document.getElementById('listaRevisitas');
+
+// ===== Meta helpers =====
+function computeGoals(meta){
+  if(!meta.active) return {monthly:0, annual:0, scope:null};
+  if(meta.role==='publicador'){
+    const m = meta.pubHasTarget ? (meta.monthly||0) : 0;
+    return {monthly:m, annual:0, scope:'mensal'};
+  }
+  if(meta.scope==='anual'){
+    return {monthly: meta.annual/12, annual: meta.annual, scope:'anual'};
+  }
+  if(meta.scope==='mensal'){
+    return {monthly: meta.monthly, annual: 0, scope:'mensal'};
+  }
+  return {monthly:0, annual:0, scope:null};
+}
+
+function refreshMetaUI(){
+  const cfg=loadCfg(); const mt=cfg.meta; const now=new Date();
+  if(mt.active && mt.scope==='mensal' && mt.startDate){
+    const s=new Date(mt.startDate+"T00:00:00");
+    const f=new Date(s.getFullYear(), s.getMonth()+1, 0);
+    if(now > f){
+      if(mt.role==='regular'){
+        const nextStart=new Date(f.getFullYear(), f.getMonth()+1, 1);
+        mt.startDate = nextStart.toISOString().slice(0,10);
+        saveCfg(cfg);
+      } else if(mt.role==='auxiliar'){
+        mt.active=false; mt.closedAt=f.toISOString(); saveCfg(cfg);
+      }
+    }
+  }
+  if(mt.active){
+    metaInactive.classList.add('hid'); metaActive.classList.remove('hid');
+    const labelRole = mt.role==='regular' ? 'Regular' : mt.role==='auxiliar' ? 'Auxiliar' : 'Publicador';
+    metaResumo.textContent = `${labelRole} – Meta ${mt.scope==='anual'?'ANUAL':'MENSAL'} ativa`;
+    if(mt.scope==='mensal' && mt.startDate){
+      const s=new Date(mt.startDate+"T00:00:00"); const f=new Date(s.getFullYear(), s.getMonth()+1, 0);
+      metaPrazo.textContent = `Vigência: ${fmtDateBR(mt.startDate)} até ${fmtDateBR(f)}`;
+    } else if(mt.scope==='anual'){
+      const {start,end}=serviceBounds(); const endView=new Date(end.getFullYear(), end.getMonth()-1, 1);
+      metaPrazo.textContent = `Ano de serviço: ${monthYearLabel(start)} a ${monthYearLabel(endView)}`;
+    } else metaPrazo.textContent='';
+
+    const goals=computeGoals(mt);
+    metaMensalView.textContent = goals.monthly? goals.monthly.toFixed(2):'—';
+    metaAnualView.textContent = goals.annual? goals.annual.toFixed(0):'—';
+  } else {
+    metaInactive.classList.remove('hid'); metaActive.classList.add('hid');
+    metaPioneer.value=''; pubHasTarget.checked=false; pubTargetBox.classList.add('hid'); pubMensalHoras.value=''; pubInicio.value='';
+    auxMensal.value=''; auxInicio.value=''; regMensal.checked=true; regAnual.checked=false; regMensalHoras.value=''; regInicio.value=''; regAnualHoras.value='';
+    pubBox.classList.add('hid'); auxBox.classList.add('hid'); regBox.classList.add('hid'); regMensalBox.classList.remove('hid'); regAnualBox.classList.add('hid');
+  }
+}
+
+// UI listeners (Meta)
+metaPioneer.addEventListener('change', ()=>{
+  const v=metaPioneer.value;
+  pubBox.classList.toggle('hid', v!=='publicador');
+  auxBox.classList.toggle('hid', v!=='auxiliar');
+  regBox.classList.toggle('hid', v!=='regular');
+});
+pubHasTarget.addEventListener('change', ()=>{ pubTargetBox.classList.toggle('hid', !pubHasTarget.checked); });
+[regMensal, regAnual].forEach(r=> r.addEventListener('change', ()=>{
+  regMensalBox.classList.toggle('hid', !regMensal.checked);
+  regAnualBox.classList.toggle('hid', !regAnual.checked);
+}));
+
+btnAtivarMeta.addEventListener('click', ()=>{
+  const cfg=loadCfg(); if(cfg.meta.active){ alert('Já existe uma meta ativa. Exclua antes de criar outra.'); return; }
+  const who=metaPioneer.value; if(!who){ alert('Selecione se é Publicador, Auxiliar ou Regular.'); return; }
+  if(who==='publicador'){
+    const hasTarget = pubHasTarget.checked; const start = pubInicio.value || todayISO();
+    let monthly = 0; if(hasTarget){ monthly=Number(pubMensalHoras.value||0); if(!(monthly>0)){ alert('Informe as horas do mês do alvo.'); return; } }
+    cfg.meta={active:true,role:'publicador',scope:'mensal',monthly,annual:0,startDate:start,locked:true,closedAt:null,pubHasTarget:hasTarget};
+  } else if(who==='auxiliar'){
+    const m=Number(auxMensal.value||0); const di=auxInicio.value; if(!(m>0)||!di){ alert('Informe horas do mês e a data de início.'); return; }
+    cfg.meta={active:true,role:'auxiliar',scope:'mensal',monthly:m,annual:0,startDate:di,locked:true,closedAt:null,pubHasTarget:false};
+  } else { // regular
+    if(regMensal.checked){
+      const m=Number(regMensalHoras.value||0); const di=regInicio.value; if(!(m>0)||!di){ alert('Informe horas do mês e a data de início.'); return; }
+      cfg.meta={active:true,role:'regular',scope:'mensal',monthly:m,annual:0,startDate:di,locked:true,closedAt:null,pubHasTarget:false};
+    } else {
+      const a=Number(regAnualHoras.value||0); if(!(a>0)){ alert('Informe as horas do ano.'); return; }
+      cfg.meta={active:true,role:'regular',scope:'anual',monthly:0,annual:a,startDate:null,locked:true,closedAt:null,pubHasTarget:false};
+    }
+  }
+  saveCfg(cfg); refreshAll();
+});
+
+btnExcluirMeta.addEventListener('click', ()=>{
+  if(!confirm('Tem certeza que deseja cancelar/excluir a meta atual?')) return;
+  const cfg=loadCfg(); cfg.meta={active:false,role:null,scope:null,monthly:0,annual:0,startDate:null,locked:false,closedAt:null,pubHasTarget:false}; saveCfg(cfg); refreshAll();
+});
+
+// ===== Contatos =====
+function renderContacts(){
+  const cfg=loadCfg();
+  if(!cfg.contacts.length){ listaContatos.innerHTML='<div class="muted">Nenhum contato salvo.</div>'; return; }
+  listaContatos.innerHTML='';
+  cfg.contacts.forEach(c=>{
+    const div=document.createElement('div'); div.className='contact';
+    const left=document.createElement('div'); left.innerHTML=`<b>${c.name}</b><br><small>${c.phone}</small>${cfg.defaultContactId===c.id?' <small>· padrão</small>':''}`;
+    const right=document.createElement('div'); right.className='mini';
+    const b1=document.createElement('button'); b1.className='btn-outline'; b1.textContent='Definir padrão'; b1.onclick=()=>{ cfg.defaultContactId=c.id; saveCfg(cfg); renderContacts(); };
+    const b2=document.createElement('button'); b2.className='btn-danger'; b2.textContent='Excluir'; b2.onclick=()=>{ if(!confirm('Excluir contato?')) return; cfg.contacts=cfg.contacts.filter(x=>x.id!==c.id); if(cfg.defaultContactId===c.id) cfg.defaultContactId=null; saveCfg(cfg); renderContacts(); };
+    right.appendChild(b1); right.appendChild(b2);
+    div.appendChild(left); div.appendChild(right);
+    listaContatos.appendChild(div);
+  });
+}
+btnToggleContatos.addEventListener('click', ()=> drawerContatos.classList.toggle('hid'));
+btnAddContato.addEventListener('click', ()=>{
+  const name=(cNome.value||'').trim(); const phone=(cFone.value||'').trim(); if(!name||!phone){ alert('Informe nome e telefone.'); return; }
+  const cfg=loadCfg(); const id=uid(); cfg.contacts.push({id,name,phone}); if(!cfg.defaultContactId) cfg.defaultContactId=id; saveCfg(cfg); cNome.value=''; cFone.value=''; renderContacts();
+});
+
+// ===== Registro / Edição =====
+function selectedModalidades(){ const a=[]; if(mCampo.checked)a.push('Campo'); if(mCarrinho.checked)a.push('Carrinho'); if(mEstudo.checked)a.push('Estudo'); if(mRevisita.checked)a.push('Revisita'); if(mCartas.checked)a.push('Cartas'); return a; }
+function setModalidades(list){ const s=new Set(list||[]); mCampo.checked=s.has('Campo'); mCarrinho.checked=s.has('Carrinho'); mEstudo.checked=s.has('Estudo'); mRevisita.checked=s.has('Revisita'); mCartas.checked=s.has('Cartas'); }
+function addActivity({dataISO, modalidades, horas, revistas, estudos, revisitas, cartas}){ const acts=loadActs(); acts.push({id:uid(),data:dataISO,modalidades,horas,revistas,estudos,revisitas,cartas}); saveActs(acts); }
+function updateActivity(id, payload){ const acts=loadActs(); const i=acts.findIndex(a=>a.id===id); if(i>=0){ acts[i]={...acts[i], ...payload}; saveActs(acts);} }
+function deleteActivity(id){ if(!confirm('Excluir lançamento?')) return; const acts=loadActs().filter(a=>a.id!==id); saveActs(acts); refreshAll(); }
+
+let editingId=null;
+function startEdit(id){ const acts=loadActs(); const a=acts.find(x=>x.id===id); if(!a) return; editingId=id; regData.value=a.data.slice(0,10); hIni.value=''; hFim.value=''; hTexto.value=(a.horas||0).toFixed(2); revistas.value=String(a.revistas||0); estudos.value=String(a.estudos||0); revisitas.value=String(a.revisitas||0); cartas.value=String(a.cartas||0); setModalidades(a.modalidades||[]); btnSalvarReg.textContent='Salvar edição'; btnCancelarEd.style.display='inline-block'; window.scrollTo({top:0,behavior:'smooth'}); }
+function endEdit(){ editingId=null; btnSalvarReg.textContent='Salvar atividade'; btnCancelarEd.style.display='none'; }
+
+btnCancelarEd.addEventListener('click', ()=>{ endEdit(); });
+btnLimparReg.addEventListener('click', ()=>{
+  regData.value=todayISO(); hIni.value=''; hFim.value=''; hTexto.value=''; revistas.value='0'; estudos.value='0'; revisitas.value='0'; cartas.value='0'; mCampo.checked=true; mCarrinho.checked=false; mEstudo.checked=false; mRevisita.checked=false; mCartas.checked=false; endEdit();
+});
+
+btnSalvarReg.addEventListener('click', ()=>{
+  const mods=selectedModalidades(); if(!mods.length){ alert('Selecione pelo menos uma modalidade.'); return; }
+  let horas=0;
+  if(hIni.value && hFim.value){
+    const [ih,im]=hIni.value.split(':').map(Number); const [fh,fm]=hFim.value.split(':').map(Number);
+    let startMin=ih*60+(im||0), endMin=fh*60+(fm||0); if(endMin<startMin) endMin+=1440; const mins=Math.max(1,endMin-startMin); horas=mins/60;
+  } else { horas=parseHoursText(hTexto.value); horas=Math.round(horas*60)/60; }
+  if(!(horas>0)){ alert('Informe horas válidas (horário inicial/final ou campo horas).'); return; }
+  const dataISO=(regData.value||todayISO())+"T00:00:00.000Z";
+
+  if(editingId){
+    updateActivity(editingId, { data:dataISO, modalidades:mods, horas, revistas:parseInt(revistas.value||'0')||0, estudos:parseInt(estudos.value||'0')||0, revisitas:parseInt(revisitas.value||'0')||0, cartas:parseInt(cartas.value||'0')||0 });
+  } else {
+    addActivity({ dataISO, modalidades:mods, horas, revistas:parseInt(revistas.value||'0')||0, estudos:parseInt(estudos.value||'0')||0, revisitas:parseInt(revisitas.value||'0')||0, cartas:parseInt(cartas.value||'0')||0 });
+  }
+  btnLimparReg.click();
+  refreshAll();
+});
+
+// ===== Totais / Relatório mensal =====
+function totalsMonth(m,y){ const acts=loadActs(); let h=0, rev=0, est=0, rvt=0, crt=0, rows=[]; acts.forEach(a=>{ const d=new Date(a.data); if(d.getMonth()===m && d.getFullYear()===y){ h+=a.horas||0; rev+=a.revistas||0; est+=a.estudos||0; rvt+=a.revisitas||0; crt+=a.cartas||0; rows.push(a); } }); return {h,rev,est,rvt,crt,rows}; }
+function totalsYear(){ const {start,end}=serviceBounds(); const acts=loadActs(); let h=0,c=0; acts.forEach(a=>{ const d=new Date(a.data); if(d>=start && d<end){ h+=a.horas||0; c++; } }); return {h,c,start,end}; }
+function totalsForMonthYear(m,y){ return totalsMonth(m,y); }
+function buildAnnualMonthsTable(){
+  const {start}=serviceBounds();
+  let html = '<table><thead><tr><th>Mês</th><th>Horas</th><th>Revistas</th><th>Estudos</th><th>Lanç.</th></tr></thead><tbody>';
+  for(let i=0;i<12;i++){
+    const d=new Date(start.getFullYear(), start.getMonth()+i, 1);
+    const t=totalsForMonthYear(d.getMonth(), d.getFullYear());
+    const isNow = (new Date().getMonth()===d.getMonth() && new Date().getFullYear()===d.getFullYear());
+    html += `<tr${isNow? ' style="background:#f8fafc"':''}><td>${monthYearLabel(d)}</td><td>${t.h.toFixed(2)} (${toHHMM(t.h)})</td><td>${t.rev}</td><td>${t.est}</td><td>${t.rows.length}</td></tr>`;
+  }
+  html += '</tbody></table>';
+  listaMesesAno.innerHTML = html;
+}
+
+function getSelectedMonthYear(){ if(!selMes.value){ const now=new Date(); return {m:now.getMonth(), y:now.getFullYear(), label:monthYearLabel(now)}; } const [yy,mm]=selMes.value.split('-').map(Number); const d=new Date(yy,mm-1,1); return {m:d.getMonth(), y:d.getFullYear(), label:monthYearLabel(d)}; }
+
+function renderMonthlyReport(){
+  const sel=getSelectedMonthYear(); const M=totalsMonth(sel.m, sel.y);
+  if(!M.rows.length){ relatorio.innerHTML='<div class="muted">Nenhum lançamento neste mês.</div>'; return; }
+  M.rows.sort((a,b)=> new Date(a.data)-new Date(b.data));
+  let html=`<table><thead><tr><th>Data</th><th>Modalidades</th><th>Horas</th><th>Rev</th><th>Est</th><th>Revi</th><th>Cart</th><th></th></tr></thead><tbody>`;
+  for(const r of M.rows){ const d=new Date(r.data); const mods=(r.modalidades||[]).map(x=>`<span class="pill">${x}</span>`).join(' '); html+=`<tr><td>${d.toLocaleDateString('pt-BR')}</td><td>${mods}</td><td>${r.horas?.toFixed(2)} (${toHHMM(r.horas||0)})</td><td>${r.revistas||0}</td><td>${r.estudos||0}</td><td>${r.revisitas||0}</td><td>${r.cartas||0}</td><td style="display:flex;gap:6px"><button class="btn-outline editRow" data-id="${r.id}">Editar</button><button class="btn-danger delRow" data-id="${r.id}">Excluir</button></td></tr>`; }
+  html+='</tbody></table>';
+  relatorio.innerHTML=html;
+}
+
+relatorio.addEventListener('click', (ev)=>{
+  const t=ev.target; if(t.classList.contains('editRow')){ startEdit(t.getAttribute('data-id')); } else if(t.classList.contains('delRow')){ deleteActivity(t.getAttribute('data-id')); }
+});
+
+// ===== Resumos =====
+function refreshSummaries(){
+  const cfg=loadCfg(); const goals=computeGoals(cfg.meta); const sel=getSelectedMonthYear();
+  const M=totalsMonth(sel.m, sel.y);
+  horasMesEl.textContent=`${M.h.toFixed(2)} (${toHHMM(M.h)})`;
+  metaMesKpi.textContent=goals.monthly?goals.monthly.toFixed(2):'—';
+  const pct = goals.monthly? Math.min((M.h/goals.monthly)*100,100) : 0; barraMes.style.width=pct+'%';
+  if(goals.monthly){ const endMonth=new Date(sel.y,sel.m+1,0); const hoje=new Date(); const same= sel.m===hoje.getMonth() && sel.y===hoje.getFullYear(); const baseDay = same? hoje.getDate(): endMonth.getDate(); const falta=Math.max(0, goals.monthly - M.h); statusMes.textContent=falta<=0?'Meta mensal atingida':`Faltam ${falta.toFixed(2)} h`; statusMes.className='tag '+(falta<=0?'ok':'warn'); const daysLeft=Math.max(1, endMonth.getDate()-baseDay+1); diaMes.textContent=(falta/daysLeft).toFixed(2)+' h/dia'; } else { statusMes.textContent='Sem meta mensal'; statusMes.className='tag neu'; diaMes.textContent='—'; }
+  revMes.textContent=M.rev; estMes.textContent=M.est;
+
+  const Y=totalsYear(); horasAnoEl.textContent=Y.h.toFixed(2); metaAnoKpi.textContent=(goals.scope==='anual' && goals.annual)?goals.annual.toFixed(0):'—'; barraAno.style.width=(goals.scope==='anual' && goals.annual)? Math.min((Y.h/goals.annual)*100,100)+'%' : '0%';
+  const endView=new Date(Y.end.getFullYear(), Y.end.getMonth()-1, 1); periodoAS.textContent = `${monthYearLabel(Y.start)} a ${monthYearLabel(endView)}`; lanAno.textContent=Y.c;
+  if(goals.scope==='anual' && goals.annual){ const todayMid=new Date(); const daysElapsed=Math.max(0,(todayMid-Y.start)/(24*3600*1000)); const daysTotal=Math.max(1,(Y.end-Y.start)/(24*3600*1000)); const expected=goals.annual*Math.min(1,daysElapsed/daysTotal); const delta=Y.h-expected; statusAno.textContent= delta>=0?`Adiantado ${delta.toFixed(2)} h`:`Atrasado ${(Math.abs(delta)).toFixed(2)} h`; statusAno.className='tag '+(delta>=0?'ok':'warn'); const daysRemain=Math.max(1, Math.ceil((Y.end - todayMid)/(24*3600*1000))); document.getElementById('diaAno').textContent=(Math.max(0,goals.annual-Y.h)/daysRemain).toFixed(2)+' h/dia'; } else { statusAno.textContent='Sem meta anual'; statusAno.className='tag neu'; document.getElementById('diaAno').textContent='—'; }
+
+  renderMonthlyReport();
+  buildAnnualMonthsTable();
+}
+
+// ===== WhatsApp =====
+function buildMonthMessage(){
+  const cfg=loadCfg(); const sel=getSelectedMonthYear(); const first=new Date(sel.y, sel.m, 1); const mesStr=monthYearLabel(first); const M=totalsMonth(sel.m, sel.y);
+  const role = cfg.meta.active ? cfg.meta.role : 'publicador';
+  if(role==='publicador'){
+    const foi = M.rows.length>0 ? 'Sim' : 'Não';
+    return {ok:true, text:`Relatório – ${mesStr}\n\nFui ao campo no mês: ${foi}.\nRevistas: ${M.rev}\nEstudos: ${M.est}\nRevisitas: ${M.rvt}\nCartas: ${M.crt}`};
+  }
+  if(!M.rows.length){ return {ok:false, msg:'Sem lançamentos neste mês.'}; }
+  const tot = `Horas: ${M.h.toFixed(2)} (${toHHMM(M.h)})\nRevistas: ${M.rev}\nEstudos: ${M.est}\nRevisitas: ${M.rvt}\nCartas: ${M.crt}`;
+  return {ok:true, text:`Relatório de Serviço – ${mesStr}\n\n${tot}`};
+}
+btnWhats.addEventListener('click', ()=>{ const cfg=loadCfg(); let phone=null; if(cfg.defaultContactId){ const c=cfg.contacts.find(x=>x.id===cfg.defaultContactId); if(c) phone=c.phone; } const built=buildMonthMessage(); if(!built.ok){ alert(built.msg); return; } if(!phone){ const ask=prompt('Digite o telefone do ancião (apenas números). Ex.: 47991234567'); if(ask===null) return; phone=ask; } const wa=sanitizePhone(phone); if(!wa || wa.length<11){ alert('Telefone inválido. Use DDD+número.'); return; } const url=`https://wa.me/${wa}?text=${encodeURIComponent(built.text)}`; try{ window.open(url,'_blank'); }catch{ window.location.href=url; } });
+
+// ===== Revisitas =====
+function renderRevisitas(){
+  const q=(rBusca.value||'').toLowerCase(); const data=loadRevs().filter(r=> (r.nome||'').toLowerCase().includes(q));
+  if(!data.length){ listaRevisitas.innerHTML='<div class="muted">Nenhuma revisita cadastrada.</div>'; return; }
+  listaRevisitas.innerHTML='';
+  data.sort((a,b)=> (a.nome||'').localeCompare(b.nome||''));
+  for(const r of data){
+    const det=document.createElement('details');
+    const sum=document.createElement('summary'); sum.textContent=r.nome + (r.cel?` · ${r.cel}`:''); det.appendChild(sum);
+    const body=document.createElement('div'); body.style.marginTop='6px';
+    body.innerHTML = `
+      <div class="row">
+        <div><b>Endereço</b><div class="muted">${r.end||'—'}</div></div>
+        <div><b>Publicação</b><div class="muted">${r.pub||'—'}</div></div>
+      </div>
+      <div style="margin-top:6px"><b>Assunto/Observações:</b><div class="muted">${r.obs||'—'}</div></div>
+      <div class="stack" style="margin-top:8px">
+        ${r.cel?`<a class="btn-outline" href="tel:${r.cel}">Ligar</a>`:''}
+        ${r.cel?`<a class="btn-outline" target="_blank" href="https://wa.me/${sanitizePhone(r.cel)}">WhatsApp</a>`:''}
+        <button class="btn-danger" data-del="${r.id}">Excluir</button>
+      </div>`;
+    det.appendChild(body);
+    listaRevisitas.appendChild(det);
+  }
+}
+
+listaRevisitas.addEventListener('click', (ev)=>{
+  const id=ev.target.getAttribute('data-del'); if(!id) return; if(!confirm('Excluir revisita?')) return; const all=loadRevs().filter(x=>x.id!==id); saveRevs(all); renderRevisitas(); });
+
+btnSalvarRev.addEventListener('click', ()=>{
+  const nome=(rNome.value||'').trim(); if(!nome){ alert('Informe o nome.'); return; }
+  const item={ id:uid(), nome, end:(rEnd.value||'').trim(), cel:(rCel.value||'').trim(), pub:(rPub.value||'').trim(), obs:(rObs.value||'').trim(), createdAt:new Date().toISOString() };
+  const all=loadRevs(); all.push(item); saveRevs(all);
+  btnLimparRev.click(); renderRevisitas();
+});
+btnLimparRev.addEventListener('click', ()=>{ rNome.value=''; rEnd.value=''; rCel.value=''; rPub.value=''; rObs.value=''; });
+rBusca.addEventListener('input', ()=> renderRevisitas());
+
+// ===== Global refresh =====
+function setDefaultMonth(){ const d=new Date(); const m=String(d.getMonth()+1).padStart(2,'0'); const v=`${d.getFullYear()}-${m}`; if(!selMes.value) selMes.value=v; }
+selMes?.addEventListener('change', ()=> refreshSummaries());
+
+function refreshAll(){ setDefaultMonth(); renderUser(); refreshMetaUI(); renderContacts(); if(!regData.value) regData.value=todayISO(); refreshSummaries(); renderRevisitas(); }
+refreshAll();
+</script>
+</body>
+</html>
